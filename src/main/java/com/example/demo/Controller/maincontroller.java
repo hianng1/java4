@@ -4,42 +4,72 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
-
 import com.example.demo.DAO.UserRepository;
 import com.example.demo.Model.User;
+import jakarta.servlet.http.HttpSession;
+import java.util.Optional;
 
 @Controller
 @RequestMapping("/user")
 public class maincontroller {
     @Autowired
-    com.example.demo.DAO.UserRepository repo;
+    UserRepository repo;
 
+    @Autowired
+    HttpSession session;
+
+    // --- QUẢN LÝ NGƯỜI DÙNG ---
     @GetMapping("/index")
     public String index(Model model) {
-        // Lấy danh sách từ database và đẩy lên table [cite: 6]
         model.addAttribute("items", repo.findAll());
-        return "index"; // Phải khớp với tên file user.jsp
+        // Khởi tạo user trống cho form
+        if (!model.containsAttribute("user")) {
+            model.addAttribute("user", new User());
+        }
+        return "index";
     }
 
     @PostMapping("/create")
     public String create(@ModelAttribute("user") User item) {
-        repo.save(item); // Lưu user mới vào db [cite: 6]
+        repo.save(item);
         return "redirect:/user/index";
     }
+
     @GetMapping("/edit")
     public String edit(@RequestParam("id") String id, Model model) {
-        // Tìm user theo id, nếu không thấy trả về đối tượng mới để tránh lỗi form
-        User item = repo.findById(id).get(); 
-        model.addAttribute("user", item); // Đẩy thông tin user vào form 
-        
-        // Lấy lại danh sách để hiển thị table bên dưới
-        model.addAttribute("items", repo.findAll()); 
-        return "index"; // Trả về lại trang index.jsp
+        repo.findById(id).ifPresent(user -> model.addAttribute("user", user));
+        model.addAttribute("items", repo.findAll());
+        return "index";
     }
 
     @GetMapping("/delete/{id}")
     public String delete(@PathVariable("id") String id) {
-        repo.deleteById(id); // Xóa user [cite: 7]
+        repo.deleteById(id);
         return "redirect:/user/index";
+    }
+
+    // --- BẢO MẬT: LOGIN / LOGOUT  ---
+    @GetMapping("/login")
+    public String loginPage() {
+        return "login"; // Trả về trang login.jsp
+    }
+
+    @PostMapping("/login")
+    public String login(@RequestParam("id") String id, 
+                        @RequestParam("password") String pw, 
+                        Model model) {
+        Optional<User> user = repo.findById(id);
+        if (user.isPresent() && user.get().getPassword().equals(pw)) {
+            session.setAttribute("user_logged", user.get());
+            return "redirect:/user/index";
+        }
+        model.addAttribute("message", "Sai tài khoản hoặc mật khẩu!");
+        return "login";
+    }
+
+    @GetMapping("/logout")
+    public String logout() {
+        session.removeAttribute("user_logged");
+        return "redirect:/user/login";
     }
 }
