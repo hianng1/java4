@@ -7,6 +7,8 @@ import org.springframework.web.bind.annotation.*;
 import com.example.demo.DAO.UserRepository;
 import com.example.demo.Model.User;
 import jakarta.servlet.http.HttpSession;
+
+import java.util.List;
 import java.util.Optional;
 
 @Controller
@@ -71,5 +73,17 @@ public class maincontroller {
     public String logout() {
         session.removeAttribute("user_logged");
         return "redirect:/user/login";
+    }
+    
+    
+    @GetMapping("/search")
+    public String search(@RequestParam("keywords") String keywords, Model model) {
+        // Gọi phương thức trong Repository đã tạo 
+        List<User> list = repo.findByFullnameContaining(keywords);
+        model.addAttribute("items", list);
+        
+        // Luôn gửi kèm object user trống để form không bị lỗi Null [cite: 8]
+        model.addAttribute("user", new User()); 
+        return "index"; 
     }
 }

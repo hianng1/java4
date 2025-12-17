@@ -4,7 +4,7 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <title>User Management - CRUD</title>
+    <title>Document</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         body { background-color: #1a252f; color: white; font-family: 'Segoe UI', sans-serif; }
@@ -16,6 +16,19 @@
     </style>
 </head>
 <body>
+	<div class="card p-3 mb-3 shadow-sm" style="background-color: #34495e;">
+	    <form action="/user/search" method="get" class="row g-2">
+	        <div class="col-md-10">
+	            <input type="text" name="keywords" class="form-control" 
+	                   placeholder="Nhập tên người dùng cần tìm..." value="${param.keywords}">
+	        </div>
+	        <div class="col-md-2">
+	            <button type="submit" class="btn btn-info w-100 text-white fw-bold">Tìm kiếm</button>
+	        </div>
+	    </form>
+	</div>
+
+	
 
 <div class="container mt-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -40,36 +53,36 @@
 
     <div class="row">
         <div class="col-md-12 mb-5">
-            <div class="card p-4 shadow">
+            <div class="card p-4">
                 <p class="text-secondary">Fill in the data below.</p>
                 <form action="/user/create" method="post">
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label">User ID</label>
+                            <label class="form-label text-white">User ID</label>
                             <input type="text" name="id" value="${user.id}" class="form-control" 
                                    ${not empty user.id ? 'readonly' : ''} required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Password</label>
+                            <label class="form-label text-white">Password</label>
                             <input type="password" name="password" value="${user.password}" class="form-control">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Full Name</label>
+                            <label class="form-label text-white">Full Name</label>
                             <input type="text" name="fullname" value="${user.fullname}" class="form-control">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Email Address</label>
+                            <label class="form-label text-white">Email Address</label>
                             <input type="email" name="email" value="${user.email}" class="form-control">
                         </div>
                         <div class="col-12">
-                            <label class="me-3">Role:</label>
+                            <label class="me-3 text-white">Role:</label>
                             <div class="form-check form-check-inline">
                                 <input class="form-check-input" type="radio" name="admin" id="rAdmin" value="true" ${user.admin ? 'checked' : ''}>
-                                <label class="form-check-label" for="rAdmin">Admin</label>
+                                <label class="form-check-label text-white" for="rAdmin">Admin</label>
                             </div>
                             <div class="form-check form-check-inline">
                                 <input class="form-check-input" type="radio" name="admin" id="rUser" value="false" ${not user.admin ? 'checked' : ''}>
-                                <label class="form-check-label" for="rUser">User</label>
+                                <label class="form-check-label text-white" for="rUser">User</label>
                             </div>
                         </div>
                         
